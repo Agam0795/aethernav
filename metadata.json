@@ -1,0 +1,6 @@
+{
+  "name": "AetherNav - Next-Gen Map & Route Platform",
+  "description": "Modern, high-performance interactive navigation and route planning platform with real-time routing, multi-stop trips, turn-by-turn guidance, and verified places discovery.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
