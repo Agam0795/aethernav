@@ -220,6 +220,7 @@ const VALID_TABS = new Set<UnifiedTab>(['routes', 'compare', 'itinerary', 'explo
 
 function readTabFromHash(): UnifiedTab {
   const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0] as UnifiedTab;
+  if (raw === 'live') return 'routes';
   return VALID_TABS.has(raw) ? raw : 'routes';
 }
 
@@ -336,11 +337,13 @@ interface UnifiedTripContextValue {
   exportCurrentTripJson: () => void;
   buildMarkdownExport: () => string;
 
-  // Map focus & handoff to Live Nav HUD
+  // Map focus, layout collapse & handoff to Live Nav HUD
   focusedStopId: string | null;
   setFocusedStopId: (id: string | null) => void;
   focusedDayNumber: number | null;
   setFocusedDayNumber: (day: number | null) => void;
+  isMapExpanded: boolean;
+  setIsMapExpanded: (expanded: boolean) => void;
   sendToLiveNav: () => void;
 }
 
@@ -386,6 +389,9 @@ export const UnifiedTripProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const [focusedStopId, setFocusedStopId] = useState<string | null>(null);
   const [focusedDayNumber, setFocusedDayNumber] = useState<number | null>(null);
+  const [isMapExpanded, setIsMapExpanded] = useState<boolean>(
+    () => window.location.hash === '#live' || window.location.hash === '#/live'
+  );
 
   // Hash routing sync
   const setTab = useCallback((tab: UnifiedTab) => {
@@ -970,31 +976,92 @@ export const UnifiedTripProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   const sendToLiveNav = useCallback(() => {
-    if (selectedRoute && plan) {
-      nav.clearRoute();
-      nav.setOrigin({
-        id: 'unified-origin',
-        name: request.origin.name,
-        address: request.origin.address || request.origin.name,
-        coordinates: [request.origin.lng, request.origin.lat],
-      });
-      nav.setDestination({
-        id: 'unified-dest',
-        name: request.destination.name,
-        address: request.destination.address || request.destination.name,
-        coordinates: [request.destination.lng, request.destination.lat],
-      });
-      selectedRoute.selectedAttractions.slice(0, 8).forEach((p) => {
-        nav.addWaypoint({
-          id: p.id,
-          name: p.name,
-          address: `${p.category} · ${p.detourKm}km detour`,
-          coordinates: [p.lng, p.lat],
-        });
-      });
-      nav.setIsRoutePanelOpen(true);
-    }
-    setTab('live');
+    if (!selectedRoute || !plan || selectedRoute.geometry.length < 2) return;
+    const orig = {
+      id: 'unified-origin',
+      name: request.origin.name,
+      address: request.origin.address || request.origin.name,
+      coordinates: [request.origin.lng, request.origin.lat] as [number, number],
+    };
+    const dest = {
+      id: 'unified-dest',
+      name: request.destination.name,
+      address: request.destination.address || request.destination.name,
+      coordinates: [request.destination.lng, request.destination.lat] as [number, number],
+    };
+    const stops = selectedRoute.selectedAttractions.slice(0, 8).map((p) => ({
+      id: p.id,
+      name: p.name,
+      address: `${p.category.replace('_', ' ')} · ${p.detourKm}km detour`,
+      coordinates: [p.lng, p.lat] as [number, number],
+    }));
+
+    const coords = selectedRoute.geometry;
+    const stepStops = [
+      { label: `Depart ${request.origin.name}`, coord: coords[0], type: 'depart' },
+      ...selectedRoute.selectedAttractions.map((p) => ({
+        label: `Continue toward ${p.name}`,
+        coord: [p.lng, p.lat] as [number, number],
+        type: 'turn',
+      })),
+      { label: `Arrive at ${request.destination.name}`, coord: coords[coords.length - 1], type: 'arrive' },
+    ];
+    const perStepDist = Math.round((selectedRoute.distanceKm * 1000) / Math.max(1, stepStops.length));
+    const perStepDur = Math.round((selectedRoute.durationMin * 60) / Math.max(1, stepStops.length));
+
+    setTab('routes');
+    nav.startDirectNavigation(
+      {
+        id: selectedRoute.id,
+        name: selectedRoute.name,
+        distanceMeters: Math.round(selectedRoute.distanceKm * 1000),
+        durationSeconds: Math.round(selectedRoute.durationMin * 60),
+        trafficLevel: 'moderate',
+        hasTolls: selectedRoute.tollEstimate > 0,
+        tollEstimate: {
+          hasTolls: selectedRoute.tollEstimate > 0,
+          totalCost: selectedRoute.tollEstimate,
+          plazasCount: selectedRoute.tollEstimate > 0 ? Math.max(1, Math.round(selectedRoute.distanceKm / 120)) : 0,
+        },
+        hasHighways: true,
+        majorHighways: selectedRoute.corridorHubs.slice(0, 3),
+        citiesAlongRoute: [],
+        touristSpots: [],
+        restStops: [],
+        fuelPlan: {
+          vehicleMileageKmPerL: Math.max(5, Math.round(((request.vehicleMpg || 28) * 1.60934) / 3.78541)),
+          fuelTankCapacityL: 50,
+          currentFuelPercent: 75,
+          fuelPricePerL: request.fuelPricePerLiter || 1.3,
+          totalFuelRequiredL: 0,
+          totalFuelCost: selectedRoute.costBreakdown.fuelOrTransit,
+          currentRangeKm: 420,
+          needsRefueling: false,
+          refuelStops: [],
+        },
+        overnightSuggestions: [],
+        dailyItineraries: [],
+        recommendations: [],
+        geometry: { type: 'LineString', coordinates: coords },
+        steps: stepStops.map((s, idx) => ({
+          id: `step-${idx}`,
+          instruction: s.label,
+          distanceMeters: perStepDist,
+          durationSeconds: perStepDur,
+          maneuverType: s.type,
+          location: s.coord,
+        })),
+        fuelEstimate: {
+          fuelLiters: 0,
+          evKwh: 0,
+          carbonKg: Math.round(selectedRoute.distanceKm * 0.19),
+          costEstimateUsd: selectedRoute.costBreakdown.fuelOrTransit,
+        },
+      },
+      orig,
+      dest,
+      stops
+    );
   }, [selectedRoute, plan, request, nav, setTab]);
 
   return (
@@ -1053,6 +1120,8 @@ export const UnifiedTripProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setFocusedStopId,
         focusedDayNumber,
         setFocusedDayNumber,
+        isMapExpanded,
+        setIsMapExpanded,
         sendToLiveNav,
       }}
     >

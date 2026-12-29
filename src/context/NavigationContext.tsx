@@ -84,6 +84,7 @@ interface NavigationContextType {
   // Turn-by-Turn Navigation Simulation
   isNavigating: boolean;
   startNavigation: () => void;
+  startDirectNavigation: (route: RouteResult, orig: LocationPoint, dest: LocationPoint, stops?: LocationPoint[]) => void;
   stopNavigation: () => void;
   isSimulating: boolean;
   toggleSimulationPause: () => void;
@@ -762,6 +763,42 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, [activeRoute, destination, settings.voiceGuidance]);
 
+  const startDirectNavigation = useCallback(
+    (route: RouteResult, orig: LocationPoint, dest: LocationPoint, stops: LocationPoint[] = []) => {
+      setOrigin(orig);
+      setDestination(dest);
+      setWaypoints(stops);
+      setActiveRoute(route);
+      setAlternativeRoutes([]);
+      setIsNavigating(true);
+      setIsSimulating(true);
+      setSimulationStepIndex(0);
+      setMapPitch(55);
+
+      const startCoord = route.geometry.coordinates[0] || orig.coordinates;
+      setMapCenter(startCoord);
+      setMapZoom(16.5);
+
+      const firstStep = route.steps[0];
+      const initialInstruction = firstStep ? firstStep.instruction : `Follow route toward ${dest.name}`;
+      setSimulationProgress({
+        coordinates: startCoord,
+        distanceRemainingMeters: route.distanceMeters,
+        durationRemainingSeconds: route.durationSeconds,
+        currentSpeedKmh: 52,
+        currentInstruction: initialInstruction,
+        nextInstruction: route.steps[1]?.instruction,
+        maneuverType: firstStep?.maneuverType || 'depart',
+        heading: 45,
+      });
+
+      if (settings.voiceGuidance) {
+        voiceNavigator.speak(`Starting navigation to ${dest.name}. ${initialInstruction}`, true);
+      }
+    },
+    [settings.voiceGuidance]
+  );
+
   const stopNavigation = useCallback(() => {
     setIsNavigating(false);
     setIsSimulating(false);
@@ -967,6 +1004,7 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     isNavigating,
     startNavigation,
+    startDirectNavigation,
     stopNavigation,
     isSimulating,
     toggleSimulationPause,

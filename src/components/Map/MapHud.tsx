@@ -28,7 +28,7 @@ export const MapHud: React.FC = () => {
   const lonLabel = `${Math.abs(mapCenter[0]).toFixed(4)}°${mapCenter[0] >= 0 ? 'E' : 'W'}`;
 
   return (
-    <div className="hidden lg:flex fixed bottom-4 left-4 z-20 pointer-events-auto select-none">
+    <div className="hidden xl:flex absolute bottom-4 left-4 z-20 pointer-events-auto select-none">
       <div className="flex items-center gap-1 px-1.5 h-10 rounded-xl an-dock text-[11px] font-mono tabular-nums">
         <button
           onClick={handleCopyCoords}

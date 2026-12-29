@@ -65,9 +65,7 @@ export const MeasureDistanceTool: React.FC = () => {
 
   return (
     <div
-      className={`fixed top-[114px] z-35 w-[calc(100%-2rem)] max-w-xs pointer-events-auto transition-all duration-300 animate-in slide-in-from-top-3 ${
-        isRoutePanelOpen ? 'left-4 md:left-[388px]' : 'left-4'
-      }`}
+      className="absolute top-14 left-3 z-35 w-[calc(100%-1.5rem)] max-w-xs pointer-events-auto transition-all duration-300 animate-in slide-in-from-top-3"
     >
       <div className="rounded-2xl an-card p-3.5 space-y-3 select-none">
         {/* Header */}

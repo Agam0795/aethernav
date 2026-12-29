@@ -70,7 +70,7 @@ export const QuickCityBar: React.FC = () => {
   };
 
   return (
-    <div className="absolute top-[72px] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-4xl z-35 pointer-events-auto animate-in slide-in-from-top-3">
+    <div className="absolute top-14 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-3xl z-35 pointer-events-auto animate-in slide-in-from-top-3">
       <div className="rounded-2xl an-card p-3 overflow-hidden select-none">
         {/* Header Bar */}
         <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 gap-3 flex-wrap">

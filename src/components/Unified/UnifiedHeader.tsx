@@ -1,15 +1,20 @@
 import React, { useState } from 'react';
 import { UnifiedTab, useUnifiedTrip } from '../../context/UnifiedTripContext';
+import { useNavigation } from '../../context/NavigationContext';
 import {
   Bookmark,
   Calendar,
   Check,
   Compass,
   GitCompare,
-  Map as MapIcon,
-  Navigation,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plane,
   Route,
+  Settings,
   Share2,
+  Sparkles,
+  User,
   Wallet,
 } from 'lucide-react';
 
@@ -34,13 +39,25 @@ export const UnifiedHeader: React.FC = () => {
     plan,
     isRecalculating,
     saveCurrentTrip,
-    sendToLiveNav,
     buildMarkdownExport,
     dbConnected,
+    isMapExpanded,
+    setIsMapExpanded,
   } = useUnifiedTrip();
+
+  const {
+    isQuickCityBarOpen,
+    setIsQuickCityBarOpen,
+    isPlacesPanelOpen,
+    setIsPlacesPanelOpen,
+    setActiveModal,
+    isNavigating,
+  } = useNavigation();
 
   const [savedFlash, setSavedFlash] = useState(false);
   const [sharedFlash, setSharedFlash] = useState(false);
+
+  if (isNavigating) return null;
 
   const handleSave = () => {
     saveCurrentTrip();
@@ -61,19 +78,36 @@ export const UnifiedHeader: React.FC = () => {
 
   return (
     <header className="h-[60px] px-3 sm:px-5 bg-white border-b border-slate-200/90 flex items-center justify-between gap-2 shrink-0 z-40">
-      {/* Brand */}
-      <button
-        type="button"
-        onClick={() => setTab('routes')}
-        className="flex items-center gap-2.5 shrink-0 cursor-pointer group"
-      >
-        <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shadow-blue-600/20">
-          <Navigation className="w-4 h-4 fill-white" />
-        </span>
-        <span className="text-[17px] font-extrabold tracking-[-0.03em] text-slate-900 hidden sm:inline">
-          Aether<span className="text-blue-600">Nav</span>
-        </span>
-      </button>
+      {/* Brand + Collapse Planner toggle */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {activeTab === 'routes' && (
+          <button
+            type="button"
+            onClick={() => setIsMapExpanded(!isMapExpanded)}
+            title={isMapExpanded ? 'Show route planner panel' : 'Expand full-screen live map'}
+            aria-label={isMapExpanded ? 'Show route planner panel' : 'Expand full-screen live map'}
+            className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer transition-colors"
+          >
+            {isMapExpanded ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMapExpanded(false);
+            setTab('routes');
+          }}
+          className="flex items-center gap-2 shrink-0 cursor-pointer group"
+        >
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shadow-blue-600/20">
+            <Compass className="w-4 h-4" />
+          </span>
+          <span className="text-[17px] font-extrabold tracking-[-0.03em] text-slate-900 hidden sm:inline">
+            Aether<span className="text-blue-600">Nav</span>
+          </span>
+        </button>
+      </div>
 
       {/* Unified Route Tabs */}
       <nav
@@ -105,8 +139,8 @@ export const UnifiedHeader: React.FC = () => {
         })}
       </nav>
 
-      {/* Right Utility Actions */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {/* Right Utility Actions (Live Map Tools + Save/Share unified in one header) */}
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
         {isRecalculating && (
           <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">
             <span className="w-2.5 h-2.5 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
@@ -124,15 +158,50 @@ export const UnifiedHeader: React.FC = () => {
           </span>
         )}
 
+        {/* Map-level live tools */}
+        <button
+          type="button"
+          onClick={() => {
+            setTab('routes');
+            setIsQuickCityBarOpen(!isQuickCityBarOpen);
+          }}
+          title="Quick City Teleport (T)"
+          aria-label="Quick City Teleport"
+          className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+            isQuickCityBarOpen
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Plane className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setTab('routes');
+            setIsPlacesPanelOpen(!isPlacesPanelOpen);
+          }}
+          title="Discover Nearby Places (D)"
+          aria-label="Discover Nearby Places"
+          className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+            isPlacesPanelOpen
+              ? 'bg-cyan-600 text-white border-cyan-600'
+              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Sparkles className="w-4 h-4" />
+        </button>
+
         <button
           type="button"
           disabled={!plan}
           onClick={handleShare}
           title="Copy trip summary Markdown"
-          className="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="hidden sm:flex h-9 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold items-center gap-1.5 cursor-pointer transition-colors"
         >
           {sharedFlash ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
-          <span className="hidden lg:inline">{sharedFlash ? 'Copied' : 'Share'}</span>
+          <span className="hidden xl:inline">{sharedFlash ? 'Copied' : 'Share'}</span>
         </button>
 
         <button
@@ -140,21 +209,32 @@ export const UnifiedHeader: React.FC = () => {
           disabled={!plan}
           onClick={handleSave}
           title="Save trip"
-          className="h-9 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer transition-colors"
+          className="h-9 px-2.5 sm:px-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer transition-colors"
         >
           {savedFlash ? <Check className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
-          <span className="hidden sm:inline">{savedFlash ? 'Saved' : 'Save'}</span>
+          <span className="hidden lg:inline">{savedFlash ? 'Saved' : 'Save'}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={sendToLiveNav}
-          title="Open Live Turn-by-Turn Map"
-          className="h-9 px-2.5 sm:px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
-        >
-          <MapIcon className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="hidden sm:inline">Live Map</span>
-        </button>
+        <div className="hidden md:flex items-center gap-0.5 pl-1 border-l border-slate-200">
+          <button
+            type="button"
+            onClick={() => setActiveModal('profile')}
+            title="Profile & Vehicles"
+            aria-label="Profile & Vehicles"
+            className="w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <User className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveModal('settings')}
+            title="Settings & Offline Maps"
+            aria-label="Settings & Offline Maps"
+            className="w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <Settings className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </header>
   );

@@ -7,8 +7,8 @@ import {
   STARTER_PRESETS,
   useUnifiedTrip,
 } from '../../context/UnifiedTripContext';
+import { useNavigation } from '../../context/NavigationContext';
 import { AttractionCategory, LatLngPoint, TravelMode } from '../../types/planner';
-import { UnifiedMapCanvas } from './UnifiedMapCanvas';
 import { WaymarkWeatherIcon } from '../Waymark/WaymarkWeatherIcon';
 import {
   ArrowDownUp,
@@ -166,6 +166,8 @@ export const UnifiedRoutesView: React.FC = () => {
     setTab,
   } = useUnifiedTrip();
 
+  const { teleportTo: navTeleport } = useNavigation();
+
   const [moreOpen, setMoreOpen] = useState(false);
   const [stopQuery, setStopQuery] = useState('');
   const [stopHits, setStopHits] = useState<GeoHit[]>([]);
@@ -234,9 +236,7 @@ export const UnifiedRoutesView: React.FC = () => {
   ];
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden bg-white">
-      {/* Left Unified Route Rail */}
-      <aside className="w-full lg:w-[400px] xl:w-[430px] flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white overflow-y-auto shrink-0 h-[52%] lg:h-full">
+    <aside className="w-full lg:w-[400px] xl:w-[425px] flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white overflow-y-auto shrink-0 max-h-[48%] lg:max-h-none lg:h-full z-20">
         {/* Form Block */}
         <form
           onSubmit={(e) => {
@@ -274,6 +274,9 @@ export const UnifiedRoutesView: React.FC = () => {
                 placeholder="Starting city or place..."
                 onSelect={(origin) => {
                   updateRequest({ origin });
+                  if (origin.lat || origin.lng) {
+                    navTeleport([origin.lng, origin.lat], 11);
+                  }
                   clearError();
                 }}
               />
@@ -283,6 +286,9 @@ export const UnifiedRoutesView: React.FC = () => {
                 placeholder="Destination city or place..."
                 onSelect={(destination) => {
                   updateRequest({ destination });
+                  if (destination.lat || destination.lng) {
+                    navTeleport([destination.lng, destination.lat], 11);
+                  }
                   clearError();
                 }}
               />
@@ -659,11 +665,5 @@ export const UnifiedRoutesView: React.FC = () => {
           )}
         </div>
       </aside>
-
-      {/* Right Full-Height Interactive Map */}
-      <div className="flex-1 min-h-0 h-[48%] lg:h-full">
-        <UnifiedMapCanvas />
-      </div>
-    </div>
   );
 };

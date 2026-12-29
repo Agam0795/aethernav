@@ -44,7 +44,7 @@ export const PlaceDiscoveryDrawer: React.FC = () => {
   return (
     <aside
       aria-label="Discover places along route"
-      className="fixed right-4 top-[114px] bottom-[72px] z-30 w-[calc(100%-2rem)] max-w-[372px] pointer-events-auto flex flex-col animate-in slide-in-from-right"
+      className="absolute right-3 top-3 bottom-3 z-30 w-[calc(100%-1.5rem)] max-w-[368px] pointer-events-auto flex flex-col animate-in slide-in-from-right"
     >
       <div className="flex-1 flex flex-col rounded-2xl an-card overflow-hidden">
         {/* Drawer Header */}
