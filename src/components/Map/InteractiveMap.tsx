@@ -362,7 +362,7 @@ export const InteractiveMap: React.FC = () => {
     measurementMarkersRef.current.forEach((m) => m.remove());
     measurementMarkersRef.current = [];
 
-    const lineGeoJson = {
+    const lineGeoJson: GeoJSON.FeatureCollection<GeoJSON.LineString> = {
       type: 'FeatureCollection' as const,
       features:
         isMeasureToolActive && measurementPoints.length >= 2

@@ -1,4 +1,5 @@
 import express from 'express';
+import { drive } from './server/drive.js';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -23,6 +24,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use('/api/drive', drive);
 
 // Initialize Gemini Client
 const geminiApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
@@ -753,7 +755,7 @@ app.post('/api/planner/generate', async (req, res) => {
       travelMode: ['car', 'bike', 'bus', 'train'].includes(String(body.travelMode)) ? body.travelMode! : 'car',
       travelers: Math.max(1, Math.min(20, Math.round(Number(body.travelers) || 2))),
       totalBudget: Math.max(50, Number(body.totalBudget) || 1200),
-      currency: ['USD', 'INR', 'EUR', 'GBP'].includes(String(body.currency)) ? body.currency! : 'USD',
+      currency: ['USD', 'INR', 'EUR', 'GBP', 'CAD'].includes(String(body.currency)) ? body.currency! : 'USD',
       accommodationTier: ['budget', 'moderate', 'premium'].includes(String(body.accommodationTier))
         ? body.accommodationTier!
         : 'moderate',

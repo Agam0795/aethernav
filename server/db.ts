@@ -68,6 +68,9 @@ export async function getDbStatus(): Promise<DbStatus> {
     return { configured: false, connected: false, database, error: 'MONGODB_URI is not configured.' };
   }
   if (!db) {
+    await getDb();
+  }
+  if (!db) {
     return {
       configured: true,
       connected: false,

@@ -23,17 +23,16 @@ import {
   Crosshair,
   Globe,
   Sparkles,
-  Signpost,
+  ArrowLeft,
 } from 'lucide-react';
 
 type SearchRegionFilter = 'all' | 'india' | 'global';
 
 interface SearchBarProps {
-  onOpenWaymark?: () => void;
-  onOpenPlanner?: () => void;
+  onBackToPlanner?: () => void;
 }
 
-export const SearchBar: React.FC<SearchBarProps> = ({ onOpenWaymark, onOpenPlanner }) => {
+export const SearchBar: React.FC<SearchBarProps> = ({ onBackToPlanner }) => {
   const {
     currentLocation,
     setDestination,
@@ -525,26 +524,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onOpenWaymark, onOpenPlann
 
         {/* Unified Utility Action Capsule */}
         <div className="flex items-center gap-0.5 p-1 h-12 rounded-2xl an-card shrink-0">
-          {onOpenPlanner && (
+          {onBackToPlanner && (
             <button
-              onClick={onOpenPlanner}
-              title="Open AI Multi-Route Planner Studio"
-              aria-label="Open AI Multi-Route Planner Studio"
-              className="h-9 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200/70 hover:border-indigo-600 flex items-center gap-1.5 text-[11px] font-bold transition-colors cursor-pointer mr-0.5"
+              onClick={onBackToPlanner}
+              title="Back to AetherNav Route Planner"
+              aria-label="Back to AetherNav Route Planner"
+              className="h-9 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 hover:border-blue-600 flex items-center gap-1.5 text-[11px] font-bold transition-colors cursor-pointer mr-0.5"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">AI Planner</span>
-            </button>
-          )}
-          {onOpenWaymark && (
-            <button
-              onClick={onOpenWaymark}
-              title="Open Waymark Road-Trip Planner"
-              aria-label="Open Waymark Road-Trip Planner"
-              className="h-9 px-2.5 rounded-xl bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200/70 hover:border-teal-600 flex items-center gap-1.5 text-[11px] font-bold transition-colors cursor-pointer mr-0.5"
-            >
-              <Signpost className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Waymark</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Planner</span>
             </button>
           )}
           <button

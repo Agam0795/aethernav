@@ -51,6 +51,7 @@ export function tierNightlyRate(tier: AccommodationTier, currency: JourneyReques
   if (currency === 'INR') return Math.round(usd * 32); // local India hospitality scale
   if (currency === 'EUR') return Math.round(usd * 0.92);
   if (currency === 'GBP') return Math.round(usd * 0.79);
+  if (currency === 'CAD') return Math.round(usd * 1.36);
   return usd;
 }
 
@@ -531,7 +532,15 @@ export function computeCostBreakdown(
   const { currency, travelers, travelMode } = request;
   const fuelPrice =
     request.fuelPricePerLiter ??
-    (currency === 'INR' ? 102 : currency === 'EUR' ? 1.85 : currency === 'GBP' ? 1.52 : 1.15);
+    (currency === 'INR'
+      ? 102
+      : currency === 'EUR'
+      ? 1.85
+      : currency === 'GBP'
+      ? 1.52
+      : currency === 'CAD'
+      ? 1.55
+      : 1.15);
 
   let fuelOrTransit = 0;
   if (travelMode === 'car') {
@@ -542,10 +551,10 @@ export function computeCostBreakdown(
     const litersPerKm = 1 / 38;
     fuelOrTransit = Math.round(distanceKm * litersPerKm * fuelPrice);
   } else if (travelMode === 'bus') {
-    const perKm = currency === 'INR' ? 1.8 : 0.09;
+    const perKm = currency === 'INR' ? 1.8 : currency === 'CAD' ? 0.12 : 0.09;
     fuelOrTransit = Math.round(distanceKm * perKm * travelers);
   } else {
-    const perKm = currency === 'INR' ? 2.1 : 0.12;
+    const perKm = currency === 'INR' ? 2.1 : currency === 'CAD' ? 0.16 : 0.12;
     fuelOrTransit = Math.round(distanceKm * perKm * travelers);
   }
 
@@ -558,7 +567,7 @@ export function computeCostBreakdown(
     return sum + rate * rooms;
   }, 0);
 
-  const dailyMealPerPerson = currency === 'INR' ? 950 : 42;
+  const dailyMealPerPerson = currency === 'INR' ? 950 : currency === 'CAD' ? 56 : 42;
   const food = Math.round(dailyMealPerPerson * travelers * days.length);
   const attractions = Math.round(selectedPois.reduce((s, p) => s + p.entryFee * travelers, 0));
   const total = fuelOrTransit + tolls + lodging + food + attractions;

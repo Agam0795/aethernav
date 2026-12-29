@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { NavigationProvider, useNavigation } from './context/NavigationContext';
+import { UnifiedTripProvider, useUnifiedTrip } from './context/UnifiedTripContext';
 import { InteractiveMap } from './components/Map/InteractiveMap';
 import { SearchBar } from './components/Navigation/SearchBar';
 import { RoutePanel } from './components/Navigation/RoutePanel';
@@ -21,23 +22,20 @@ import { QuickCityBar } from './components/Navigation/QuickCityBar';
 import { BottomActionDock } from './components/Navigation/BottomActionDock';
 import { ShareRouteModal } from './components/Navigation/ShareRouteModal';
 import { KeyboardShortcutsModal } from './components/Navigation/KeyboardShortcutsModal';
-import { WaymarkWorkspace } from './components/Waymark/WaymarkWorkspace';
-import { PlannerStudio } from './components/Planner/PlannerStudio';
+import { UnifiedHeader } from './components/Unified/UnifiedHeader';
+import { UnifiedRoutesView } from './components/Unified/UnifiedRoutesView';
+import { UnifiedCompareView } from './components/Unified/UnifiedCompareView';
+import { UnifiedItineraryView } from './components/Unified/UnifiedItineraryView';
+import { UnifiedExploreView } from './components/Unified/UnifiedExploreView';
+import { UnifiedBudgetView } from './components/Unified/UnifiedBudgetView';
+import { UnifiedSavedView } from './components/Unified/UnifiedSavedView';
 
 const DARK_MAP_STYLES = new Set(['navigation-dark', 'starlight', 'satellite']);
 
-function AppContent() {
+function LiveMapShell() {
   const { mapStyle } = useNavigation();
-  const [appMode, setAppMode] = useState<'map' | 'waymark' | 'planner'>('map');
+  const { setTab } = useUnifiedTrip();
   const isDarkMap = DARK_MAP_STYLES.has(mapStyle);
-
-  if (appMode === 'waymark') {
-    return <WaymarkWorkspace onExitToLiveMap={() => setAppMode('map')} />;
-  }
-
-  if (appMode === 'planner') {
-    return <PlannerStudio onExitToLiveMap={() => setAppMode('map')} />;
-  }
 
   return (
     <div
@@ -48,10 +46,7 @@ function AppContent() {
       <InteractiveMap />
 
       {/* 2. Unified Top Command Header & Discovery Pills */}
-      <SearchBar
-        onOpenWaymark={() => setAppMode('waymark')}
-        onOpenPlanner={() => setAppMode('planner')}
-      />
+      <SearchBar onBackToPlanner={() => setTab('routes')} />
 
       {/* 2b. Quick City & Regional Teleport Command Bar */}
       <QuickCityBar />
@@ -98,10 +93,32 @@ function AppContent() {
   );
 }
 
+function UnifiedAppShell() {
+  const { activeTab } = useUnifiedTrip();
+
+  if (activeTab === 'live') {
+    return <LiveMapShell />;
+  }
+
+  return (
+    <div className="w-screen h-screen flex flex-col overflow-hidden bg-[#f5f7fa] font-sans">
+      <UnifiedHeader />
+      {activeTab === 'routes' && <UnifiedRoutesView />}
+      {activeTab === 'compare' && <UnifiedCompareView />}
+      {activeTab === 'itinerary' && <UnifiedItineraryView />}
+      {activeTab === 'explore' && <UnifiedExploreView />}
+      {activeTab === 'budget' && <UnifiedBudgetView />}
+      {activeTab === 'saved' && <UnifiedSavedView />}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <NavigationProvider>
-      <AppContent />
+      <UnifiedTripProvider>
+        <UnifiedAppShell />
+      </UnifiedTripProvider>
     </NavigationProvider>
   );
 }

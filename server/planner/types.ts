@@ -31,7 +31,7 @@ export interface JourneyRequest {
   travelMode: TravelMode;
   travelers: number;
   totalBudget: number;
-  currency: 'USD' | 'INR' | 'EUR' | 'GBP';
+  currency: 'USD' | 'INR' | 'EUR' | 'GBP' | 'CAD';
   accommodationTier: AccommodationTier;
   preferredAttractions: AttractionCategory[];
   maxDailyDrivingHours: number;
@@ -189,7 +189,7 @@ export interface CostBreakdown {
   total: number;
   perTraveler: number;
   perDay: number;
-  currency: 'USD' | 'INR' | 'EUR' | 'GBP';
+  currency: 'USD' | 'INR' | 'EUR' | 'GBP' | 'CAD';
   withinBudget: boolean;
   varianceFromBudget: number;
 }
